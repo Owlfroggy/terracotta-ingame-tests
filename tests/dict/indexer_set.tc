@@ -1,47 +1,49 @@
-process test_dict_indexer_set() {
+namespace TEST.dict_indexer_set {
+    process run() {
 
-    line d = {};
+        line d = {};
 
-    // equals operator
+        // equals operator
 
-    d["new_key"] = "new value";
-    require_equal(
-        "Key has value set to string",
-        line d,
-        {new_key: "new value"}
-    );
+        d["new_key"] = "new value";
+        require_equal(
+            "Key has value set to string",
+            line d,
+            {new_key: "new value"}
+        );
 
-    d = {};
-    d["subdict"] = {};
-    (d["subdict"] as dict)["nested value"] as num += 5;
-    require_equal(
-        "Nested key has value set to number",
-        d,
-        {subdict: {"nested value": 5}}
-    );
+        d = {};
+        d["subdict"] = {};
+        (d["subdict"] as dict)["nested value"] as num += 5;
+        require_equal(
+            "Nested key has value set to number",
+            d,
+            {subdict: {"nested value": 5}}
+        );
 
-    d = {};
-    d["subdict"] = {yee: "haw"};
-    (d as dict[dict])["subdict"]["yee"] = d["subdict"];
-    require_equal(
-        "Nested key has value set to parent",
-        d,
-        {subdict: {yee: {yee: "haw"}}}
-    );
+        d = {};
+        d["subdict"] = {yee: "haw"};
+        (d as dict[dict])["subdict"]["yee"] = d["subdict"];
+        require_equal(
+            "Nested key has value set to parent",
+            d,
+            {subdict: {yee: {yee: "haw"}}}
+        );
 
-    // incrementor operators
+        // incrementor operators
 
-    line d2 = ({n: 1});
-    d2["n"] += 5; 
-    require_equal("+=",d2,{n: 6});
-    d2["n"] -= 3; 
-    require_equal("-=",d2,{n: 3});
-    d2["n"] *= 4; 
-    require_equal("*=",d2,{n: 12});
-    d2["n"] /= 3;
-    require_equal("/=",d2,{n: 4});
-    d2["n"] %= 3;
-    require_equal("%=",d2,{n: 1});
+        line d2 = ({n: 1});
+        d2["n"] += 5; 
+        require_equal("+=",d2,{n: 6});
+        d2["n"] -= 3; 
+        require_equal("-=",d2,{n: 3});
+        d2["n"] *= 4; 
+        require_equal("*=",d2,{n: 12});
+        d2["n"] /= 3;
+        require_equal("/=",d2,{n: 4});
+        d2["n"] %= 3;
+        require_equal("%=",d2,{n: 1});
 
-    pass_test();
+        pass_test();
+    }
 }

@@ -1,62 +1,64 @@
-process test_version_8_13 {
-    require_equal(
-        "26.2 item ids exist",
-        item("sulfur").getMaterial(returnValue="Item ID (golden_apple)"),
-        "sulfur"
-    );
+namespace TEST.version_8_13 {
+    process run {
+        require_equal(
+            "26.2 item ids exist",
+            item("sulfur").getMaterial(returnValue="Item ID (golden_apple)"),
+            "sulfur"
+        );
 
-    // particle tests are done this way because df's 
-    // par.getMaterial() action straight up doesnt work
-    require_equal(
-        "26.2 item ids work in particles",
-        par("item",material="sulfur_cube_bucket"),
-        par("item").setMaterial(item("sulfur_cube_bucket"))
-    );
+        // particle tests are done this way because df's 
+        // par.getMaterial() action straight up doesnt work
+        require_equal(
+            "26.2 item ids work in particles",
+            par("item",material="sulfur_cube_bucket"),
+            par("item").setMaterial(item("sulfur_cube_bucket"))
+        );
 
-    require_equal(
-        "26.2 block ids work in particles",
-        par("block",material="sulfur_bricks"),
-        par("block").setMaterial(item("sulfur_bricks"))
-    );
+        require_equal(
+            "26.2 block ids work in particles",
+            par("block",material="sulfur_bricks"),
+            par("block").setMaterial(item("sulfur_bricks"))
+        );
 
-    line a = "item";
-    require_equal(
-        "26.2 item ids work in ambiguous particles",
-        par(a,material="sulfur_cube_bucket"),
-        par("item").setMaterial(item("sulfur_cube_bucket"))
-    );
+        line a = "item";
+        require_equal(
+            "26.2 item ids work in ambiguous particles",
+            par(a,material="sulfur_cube_bucket"),
+            par("item").setMaterial(item("sulfur_cube_bucket"))
+        );
 
-    line b = "block";
-    require_equal(
-        "26.2 block ids work in ambiguous particles",
-        par(b,material="sulfur_bricks"),
-        par("block").setMaterial(item("sulfur_bricks"))
-    );
-    
+        line b = "block";
+        require_equal(
+            "26.2 block ids work in ambiguous particles",
+            par(b,material="sulfur_bricks"),
+            par("block").setMaterial(item("sulfur_bricks"))
+        );
+        
 
-    pass_test();
+        pass_test();
+    }
+
+
+    // playerevent swapHands {
+    //     default.setNumEnvOption(option="Fog start distance", -20);
+    //     default.setNumEnvOption(option="Fog end distance", 20);
+    //     default.setNumEnvOption(option="Sun angle",180);
+    //     default.setColEnvOption(option="Sky color", "#ff0000");
+    //     default.setColEnvOption(option="Fog color", "#ff00ff");
+    //     default.setColEnvOption(option="Cloud color", "#000000", 0);
+    //     default.setColEnvOption(option="Sky light color","#000000",0);
+    //     default.setColEnvOption(option="Block light tint","#000000",0);
+    //     default.setColEnvOption(option="Ambient light color","#000000",0);
+
+    //     default.setToSpectatorMode();
+    //     default.setSpectatorCollision(collision="Enable");
+    //     default.teleport(loc(0,0,0).setAllCoordinates(5012.863, 50, 66013.396, -26.6, -95.7, type="World coordinate"));
+    //     repeat {
+    //         default.setAllowFlight(allow="Disable");
+    //         default.setFlying(flying="Disable");
+    //         // default.sendTitle(s"<#4040ff><shadow:#00000000>☐●<strikethrough>            </strikethrough>",s"<#4040ff><shadow:#00000000><i>where did it go??",20,0,0);
+    //         default.sendTitle(s"",s"<#4040ff><shadow:#00000000>☐●<strikethrough>            </strikethrough><i>where did it go??</i>",20,0,0);
+    //         wait;
+    //     }
+    // }
 }
-
-
-// playerevent swapHands {
-//     default.setNumEnvOption(option="Fog start distance", -20);
-//     default.setNumEnvOption(option="Fog end distance", 20);
-//     default.setNumEnvOption(option="Sun angle",180);
-//     default.setColEnvOption(option="Sky color", "#ff0000");
-//     default.setColEnvOption(option="Fog color", "#ff00ff");
-//     default.setColEnvOption(option="Cloud color", "#000000", 0);
-//     default.setColEnvOption(option="Sky light color","#000000",0);
-//     default.setColEnvOption(option="Block light tint","#000000",0);
-//     default.setColEnvOption(option="Ambient light color","#000000",0);
-
-//     default.setToSpectatorMode();
-//     default.setSpectatorCollision(collision="Enable");
-//     default.teleport(loc(0,0,0).setAllCoordinates(5012.863, 50, 66013.396, -26.6, -95.7, type="World coordinate"));
-//     repeat {
-//         default.setAllowFlight(allow="Disable");
-//         default.setFlying(flying="Disable");
-//         // default.sendTitle(s"<#4040ff><shadow:#00000000>☐●<strikethrough>            </strikethrough>",s"<#4040ff><shadow:#00000000><i>where did it go??",20,0,0);
-//         default.sendTitle(s"",s"<#4040ff><shadow:#00000000>☐●<strikethrough>            </strikethrough><i>where did it go??</i>",20,0,0);
-//         wait;
-//     }
-// }

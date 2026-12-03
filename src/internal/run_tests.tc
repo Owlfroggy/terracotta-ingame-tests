@@ -1,3 +1,6 @@
+import CONFIG;
+import TEST;
+
 function run_tests() {
     line total_tests = 0;
     line tests_failed: list[str] = [];
@@ -8,7 +11,7 @@ function run_tests() {
 
     //=- test execution -=\\
     line "passed_%var(test_name)": num;
-    for (local test_name of test_list) {
+    for (local test_name of namespace.getMembers(TEST)) {
         total_tests += 1;
         running_tests[test_name] = 1;
         start test_dispatcher(tests_failed, running_tests, localVariables="Copy");
@@ -45,9 +48,9 @@ function run_tests() {
 }
 
 process test_dispatcher(tests_failed: var[list[str]], running_tests: var[dict]) {
-    start "test_%var(test_name)"(localVariables="Share");
-    if (test_info_suspends) {
-        repeat (MAX_TIME_TICKS) {
+    TEST[test_name].run(localVariables="Share");
+    if (TEST[test_name].suspends) {
+        repeat (CONFIG.MAX_TIME_TICKS) {
             wait;
             if (exit_code) { break; }
         }

@@ -1,0 +1,14 @@
+namespace TEST {
+    schema: namespace {
+        /** Set this to `1` to allow use of waits/suspending actions */
+        var suspends: num = 0;
+        
+        /** Test body */
+        process run() {}
+        
+        /** Space for the test to store extra functions/vars/whatever */
+        namespace workspace {
+            schema: any;
+        }
+    };
+}
