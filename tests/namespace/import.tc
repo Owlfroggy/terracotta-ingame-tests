@@ -1,0 +1,53 @@
+import TEST.namespace_import.workspace.a.value_in_a;
+import TEST.namespace_import.workspace.a.value_in_a as VALUE_IN_A;
+import TEST.namespace_import.workspace.a.b.c.get_a_value;
+import TEST.namespace_import.workspace.a.b.c.get_a_value as GET_A_VALUE;
+import TEST.namespace_import.workspace.a.b;
+import TEST.namespace_import.workspace.a.b as B;
+
+namespace TEST.namespace_import {
+    namespace workspace {
+        namespace a {
+            var value_in_a: num = 67;
+        }
+        namespace a.b.c {
+            var the_sea: str = "hi!";
+            function get_a_value(): num {
+                return value_in_a;
+            }
+        }
+    }
+    process run() {
+        line a: num = value_in_a;
+        require_equal("imported var can be read",value_in_a,67);
+        value_in_a = 100;
+        require_equal("imported var can be assigned to",value_in_a,100);
+        line a: num = VALUE_IN_A;
+        require_equal("named imported var can be read",VALUE_IN_A,100);
+        VALUE_IN_A = 200;
+        require_equal("named imported var can be assigned to",VALUE_IN_A,200);
+        
+        value_in_a = 67;
+
+        line func: function()[num] = get_a_value;
+        require_equal("imported function works",get_a_value(),67);
+        line func: function()[num] = GET_A_VALUE;
+        require_equal("named imported function works",GET_A_VALUE(),67);
+        
+        require_equal("imported namespace compiles to value as expected",b,workspace.a.b);
+        require_equal("imported namespace function access works",b.c.get_a_value(),67);
+        require_equal("imported namespace variable access works",b.c.the_sea,"hi!");
+        b.c.the_sea = "goodbye";
+        require_equal("imported namespace variable assignment works",b.c.the_sea,"goodbye");
+        b.c.the_sea = "hi!";
+
+        require_equal("named imported namespace compiles to value as expected",B,workspace.a.b);
+        require_equal("named imported namespace function access works",B.c.get_a_value(),67);
+        require_equal("named imported namespace variable access works",B.c.the_sea,"hi!");
+        B.c.the_sea = "goodbye";
+        require_equal("named imported namespace variable assignment works",B.c.the_sea,"goodbye");
+        B.c.the_sea = "hi!";
+
+        pass_test();
+    }
+}

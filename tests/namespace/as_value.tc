@@ -1,0 +1,79 @@
+namespace TEST.namespace_as_value {
+    namespace workspace {
+        var yeehaw = 2;
+        namespace sub_namespace {
+            var hidden_treasure = 67;
+        }
+
+        namespace sub_namespace.deeper {
+            function super_nested(): str {
+                return "wow";
+            }
+        }
+
+
+        
+
+        namespace ns_value_with_schema {
+            schema: num;
+            var z1: num = 1;
+            var z2: num = 2;
+            var z3: num = 3;
+        }
+
+        function sum_namespace_contents(ns: namespace{schema: num;}): num {
+            line sum = 0;
+            repeat (line i to 3) {
+                sum += ns["z%var(i)"];
+            }
+            return sum;
+        }
+
+        namespace ns_value {
+            var n: num = 11;
+            var s: str = "string value";
+        }
+
+        function access_namespace_contents(ns: namespace{var n: num; var s: str;}): str {
+            return ns_value.s + ns_value.n*2;
+        }
+
+        function returns_namespace(): namespace{schema: num;} {
+            return ns_value_with_schema;
+        }
+    }
+    process run() {
+        line w = workspace;
+        require_equal("namespaceRef.var can be read",w.yeehaw,2);
+        w.yeehaw = 100;
+        require_equal("[1] namespaceRef.var can be assigned to", w.yeehaw, workspace.yeehaw);
+        require_equal("[2] namespaceRef.var can be assigned to", workspace.yeehaw, 100);
+        workspace.yeehaw = 2;
+
+        line sub = w.sub_namespace;
+        require_equal("getting a sub namespace from a reference works", sub, workspace.sub_namespace);
+        require_equal("sub.var works", sub.hidden_treasure, 67);
+        sub.hidden_treasure = 100;
+        require_equal("[1] sub.var can be assigned to", sub.hidden_treasure, workspace.sub_namespace.hidden_treasure);
+        require_equal("[2] sub.var can be assigned to", workspace.sub_namespace.hidden_treasure, 100);
+        sub.hidden_treasure = 67;
+        require_equal("accessing deeply nested mebers", sub.deeper.super_nested(), "wow");
+        require_equal("idk just throw this test in there", sub.deeper.super_nested, workspace.sub_namespace.deeper.super_nested);
+
+        import TEST.namespace_as_value.workspace as WS;
+        line asdf = WS;
+        require_equal("[1] reference of a named import works", asdf, WS);
+        require_equal("[2] reference of a named import works", asdf, workspace);
+        asdf.sub_namespace.hidden_treasure = 2;
+        require_equal("[1] whatever this case is", workspace.sub_namespace.hidden_treasure, 2);
+        line asdf2 = asdf.sub_namespace;
+        asdf2.hidden_treasure += 2*num.random(1,1);
+        require_equal("[2] whatever this case is", workspace.sub_namespace.hidden_treasure, 4);
+
+        require_equal("namespace can be passed to a function",asdf.access_namespace_contents(asdf.ns_value),"string value22");
+        require_equal("namespace with schema can be passed to a function",asdf.sum_namespace_contents(asdf.ns_value_with_schema),6);
+        require_equal("namespace can be returned from a function",asdf.sum_namespace_contents(WS.returns_namespace()),6);
+
+        pass_test();
+    }
+}

@@ -1,0 +1,90 @@
+import namespace.getMembers;
+import namespace.hasMember;
+
+namespace TEST.namespace_reflection {
+    namespace workspace {
+        namespace explicit_no_schema {
+            var declared: num;
+            var initialized = 5;
+        }
+        namespace explicit_schema {
+            schema: num;
+            var declared: num;
+            var initialized = 5;            
+        }
+        namespace auto_inserted {
+            schema: namespace {
+                var declared: num;
+                var auto_inserted: num = 5;
+            };
+            namespace dummy {
+                var declared: num;
+            }
+        }
+        namespace deep_auto_inserted {
+            schema: namespace {
+                schema: namespace {
+                    var declared: num;
+                    var auto_inserted_var: num = 5;
+                };
+
+                namespace auto_inserted_namespace {
+                    var declared: num = 10;
+                }
+            };
+            namespace dummy.explicit {
+                var declared: num;
+            }
+        }
+    }
+    process run() {
+        line namespaces_to_test = [
+            [workspace.explicit_no_schema, ["declared", "initialized"]],
+            [workspace.explicit_schema, ["declared", "initialized"]],
+            [workspace.auto_inserted, ["dummy"]],
+            [workspace.auto_inserted.dummy, ["declared", "auto_inserted"]],
+            [workspace.deep_auto_inserted, ["dummy"]],
+            [workspace.deep_auto_inserted.dummy.auto_inserted_namespace, ["auto_inserted_var","declared"]],
+            [workspace.deep_auto_inserted.dummy.explicit, ["auto_inserted_var","declared"]],
+        ] as list[[namespace{}, list[str]]];
+        
+        for (line data of namespaces_to_test) {
+            line ns = data[1];
+            line expected_members = data[2];
+            // getMembers() 
+            line members = getMembers(ns);
+            require_equal("correct number of members: %var(ns)", members.len(), expected_members.len());
+            // TODO(namespaces): dont call .sort() on `members`
+            require_equal("member lists match", members.sort(), expected_members.sort());
+
+            
+            // hasMember()
+            for (line expected_existant_member of expected_members) {
+                require_equal("(inlined) has '%var(expected_existant_member)': %var(ns)", hasMember(ns, expected_existant_member), 1);
+                line result = 0;
+                if (hasMember(ns, expected_existant_member)) {
+                    result = 1;
+                }
+                require_equal("(inlined) has '%var(expected_existant_member)': %var(ns)", result, 1);
+            }
+            
+            require_equal("(inlined) lacks nonexistant member: %var(ns)", hasMember(ns, 'nonexistant'), 0);
+            line result3 = 0;
+            if (hasMember(ns, 'nonexistant')) {
+                result3 = 1;
+            }
+            require_equal("(inlined) lacks nonexistant member: %var(ns)", hasMember(ns, 'nonexistant'), 0);
+        }
+        
+        // TOOD(namespaces): test iteration through a namespace
+
+        // quick extra tests to make sure the deep auto insertion case properly initializes default values
+        // this probably shouldn't be here but whatever it cant hurt
+        require_equal("deep auto initialization: explicit.declared", workspace.deep_auto_inserted.dummy.explicit.declared, 0);
+        require_equal("deep auto initialization: explicit.auto_inserted_var", workspace.deep_auto_inserted.dummy.explicit.auto_inserted_var, 5);
+        require_equal("deep auto initialization: auto_inserted_namespace.declared", workspace.deep_auto_inserted.dummy.auto_inserted_namespace.declared, 10);
+        require_equal("deep auto initialization: auto_inserted_namespace.auto_inserted_var", workspace.deep_auto_inserted.dummy.auto_inserted_namespace.auto_inserted_var, 5);
+
+        pass_test();
+    }
+}

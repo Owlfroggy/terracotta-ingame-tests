@@ -1,0 +1,164 @@
+namespace TEST.namespace_schema {
+    namespace workspace {
+        namespace numbers {
+            schema: num;
+            var one: num = 1;
+            var five: num = 5;
+            
+            var idk: num = 5;
+        }
+
+        namespace deep_auto_insertion {
+            schema: namespace {
+                schema: namespace {
+                    var auto_inserted: num = 100;
+                };
+            };
+            namespace dummy.dummy2 {}
+        }
+
+
+
+        namespace items {
+            schema: namespace {
+                var name: txt;
+                var material: item;
+                function getId(): str;
+                namespace flags {
+                    schema: str;
+                }
+            };
+        }
+        namespace items.stone {
+            var name = s"Stone";
+            var material = item("stone_slab");
+            function getId(): str {
+                return "stone";
+            }
+        }
+        namespace items.enchanted_book {
+            var name = s"Enchanted Book";
+            var material = item("enchanted_book");
+            function getId(): str {
+                return "enchanted_book";
+            }
+            namespace flags {
+                // schema: num;
+                var enchantment_mode: str = "awesome";
+            }
+        }
+    }
+    process run() {        
+        line k_one = "one";
+        line k_five = "five";
+        line k_idk = "idk";
+
+        require_equal("deep auto insertion works", workspace.deep_auto_insertion.dummy.dummy2.auto_inserted, 100);
+
+        require_equal("accessing with . works",workspace.numbers.one, 1);
+        require_equal("accessing with . has proper typing",workspace.numbers.one+workspace.numbers.five, 6);
+        
+        require_equal("accessing known members works",workspace.numbers["one"], 1);
+        require_equal("accessing known members has proper typing",workspace.numbers["one"]+workspace.numbers["five"], 6);
+
+        require_equal("accessing dynamic members works",workspace.numbers[k_one], 1);
+        require_equal("accessing dynamic members has proper typing",workspace.numbers[k_one]+workspace.numbers[k_five], 6);
+
+        workspace.numbers.idk = 10;
+        require_equal("assigning with . works", workspace.numbers.idk, 10);
+        workspace.numbers.idk += 20;
+        require_equal("incrementing with . works", workspace.numbers.idk, 30);
+
+        workspace.numbers["idk"] = 100;
+        require_equal("assigning to known works", workspace.numbers.idk, 100);
+        workspace.numbers["idk"] += 200;
+        require_equal("incrementing known works", workspace.numbers.idk, 300);
+        
+        workspace.numbers[k_idk] = 1000;
+        require_equal("assigning to dynamic works", workspace.numbers.idk, 1000);
+        workspace.numbers[k_idk] += 2000;
+        require_equal("incrementing dynamic works", workspace.numbers.idk, 3000);
+
+        workspace.numbers.idk = 5;
+
+
+        line k_ebook = "enchanted_book";
+        line k_stone = "stone";
+
+        require_equal("accessing namespace member dynamically", workspace.items[k_ebook].name, s"Enchanted Book");
+        require_equal("calling function on dynamic namespace", workspace.items[k_ebook].getId(), "enchanted_book");
+
+        line k_mode = "enchantment_mode";
+        require_equal("schemas defined by ancestors are properly inherited", workspace.items.enchanted_book.flags[k_mode], "awesome");
+
+        line type_test: str = workspace.items.enchanted_book.flags.enchantment_mode;
+        require_equal("accessing nested namespace of . member", workspace.items.enchanted_book.flags.enchantment_mode, "awesome");
+        require_equal("calling function on . member", workspace.items.enchanted_book.getId(), "enchanted_book");
+        workspace.items.enchanted_book.flags.enchantment_mode = "yeehaw";
+        require_equal("assigning to nested namespace of . member", workspace.items.enchanted_book.flags.enchantment_mode, "yeehaw");
+        
+        line type_test: str = workspace.items["enchanted_book"].flags["enchantment_mode"];
+        require_equal("accessing nested namespace of known member", workspace.items["enchanted_book"].flags["enchantment_mode"], "yeehaw");
+        require_equal("calling function on known member", workspace.items["enchanted_book"].getId(), "enchanted_book");
+        workspace.items["enchanted_book"].flags["enchantment_mode"] = "what";
+        require_equal("assigning to nested namespace of known member", workspace.items["enchanted_book"].flags["enchantment_mode"], "what");
+        
+        line type_test: str = workspace.items[k_ebook].flags["enchantment_mode"];
+        require_equal("accessing nested namespace of dynamic member", workspace.items[k_ebook].flags["enchantment_mode"], "what");
+        require_equal("calling function on dynamic member member", workspace.items[k_ebook].getId(), "enchanted_book");
+        workspace.items[k_ebook].flags["enchantment_mode"] = "dingle";
+        require_equal("assigning to nested namespace of dynamic member", workspace.items[k_ebook].flags["enchantment_mode"], "dingle");
+        
+        line i_ebook = workspace.items[k_ebook];
+        line type_test: str = i_ebook.flags["enchantment_mode"];
+        require_equal("accessing nested namespace of var", i_ebook.flags["enchantment_mode"], "dingle");
+        require_equal("calling function on var", i_ebook.getId(), "enchanted_book");
+        i_ebook.flags["enchantment_mode"] = "wazingle";
+        require_equal("assigning to nested namespace of var", i_ebook.flags["enchantment_mode"], "wazingle");
+
+        workspace.items.enchanted_book.flags.enchantment_mode = "awesome";
+
+
+        line item_tests: list[{id: str, expected_name: txt, expected_material: item, expected_enchantment_mode: any}] = ([
+            {
+                id: "stone",
+                expected_name: s"Stone",
+                expected_material: item("stone_slab"),
+                expected_enchantment_mode: 0,
+            },
+            {
+                id: "enchanted_book",
+                expected_name: s"Enchanted Book",
+                expected_material: item("enchanted_book"),
+                expected_enchantment_mode: "awesome",
+            },
+        ]);
+        line is = workspace.items;
+        line items: dict[namespace{
+                var name: txt;
+                var material: item;
+                function getId(): str;
+                namespace flags {
+                    schema: str;
+                }
+            }] = {
+            stone: is.stone,
+            enchanted_book: is.enchanted_book
+        };
+        for (line t of item_tests) {
+            require_equal("[const] id of %var(t)",t["id"],workspace.items[t["id"]].getId());
+            require_equal("[const] name of %var(t)",t["expected_name"],workspace.items[t["id"]].name);
+            require_equal("[const] material of %var(t)",t["expected_material"],workspace.items[t["id"]].material);
+            require_equal("[const] enchantment mode of %var(t)",t["expected_enchantment_mode"],workspace.items[t["id"]].flags["enchantment_mode"]);
+            
+            
+            line this_item = items[t["id"]];
+            require_equal("[dyn] id of %var(t)",t["id"],this_item.getId());
+            require_equal("[dyn] name of %var(t)",t["expected_name"],this_item.name);
+            require_equal("[dyn] material of %var(t)",t["expected_material"],this_item.material);
+            require_equal("[dyn] enchantment mode of %var(t)",t["expected_enchantment_mode"],this_item.flags[k_mode]);
+        }
+
+        pass_test();
+    }
+}

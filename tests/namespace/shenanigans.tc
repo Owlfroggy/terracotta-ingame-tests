@@ -1,0 +1,21 @@
+namespace TEST.namespace_shenanigans {
+    namespace workspace {
+        namespace asdf {
+            namespace asdf {
+                function "asdf"(): {asdf: namespace{function co: num;}} {
+                    return {asdf: "TEST.namespace_shenanigans.workspace.asdf.dingus.dongus.asdf" as namespace{function co: num;}};
+                }
+            }
+            namespace dingus.dongus.asdf {
+                function co(): num {
+                    return 67;
+                }
+            }
+        }
+    }
+    process run() {
+        import TEST.namespace_shenanigans.workspace.asdf;
+        require_equal("why",asdf.asdf.asdf()["asdf"].co(), 67);
+        pass_test();
+    }
+}   

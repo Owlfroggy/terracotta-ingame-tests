@@ -1,0 +1,31 @@
+namespace TEST.namespace_vars {
+    namespace workspace {
+        var typed_number: num;
+        var inferred_number = 5;
+
+        var three = 3;
+
+        var imported: str = "hi!";
+    }
+    process run() {
+        // make sure type inference works
+        line akjhfdhjksd: num = workspace.inferred_number;
+        akjhfdhjksd = workspace.typed_number;
+
+        require_equal("Default value works", workspace.inferred_number, 5);
+
+        workspace.typed_number = 0;
+        workspace.typed_number = 20;
+        require_equal("Assignment and retrieval work", workspace.typed_number,20);
+
+        workspace.typed_number = 10;
+        workspace.typed_number += 15;
+        require_equal("Incrementor works", workspace.typed_number, 25);
+        
+        workspace.typed_number = 2;
+        line asdf = 2;
+        require_equal("Retrieval works in expressions", workspace.typed_number*asdf*workspace.three, 2*2*3);
+
+        pass_test();
+    }
+}
