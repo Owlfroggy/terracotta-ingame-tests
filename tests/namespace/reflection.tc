@@ -36,6 +36,23 @@ namespace TEST.namespace_reflection {
                 var declared: num;
             }
         }
+
+        namespace strings {
+            schema: str;
+            var apple = "APPLE!!!";
+            var banana = "banana...";
+            var pomegranate = "no no no";
+            var tungsten_cube = "heavy";
+        }
+
+        namespace namespaces {
+            schema: namespace {
+                var value: num;
+            };
+            namespace one {var value = 1;}
+            namespace seven {var value = 7;}
+            namespace nine_hundred {var value = 900;}
+        }
     }
     process run() {
         line namespaces_to_test = [
@@ -75,8 +92,31 @@ namespace TEST.namespace_reflection {
             }
             require_equal("(inlined) lacks nonexistant member: %var(ns)", hasMember(ns, 'nonexistant'), 0);
         }
+
+        // iteration through namespaces
+        // TODO(namespaces): mess up the order in the declaration to verify that they always come out sorted
+        line key_output = "";
+        for (line k of workspace.strings) {
+            key_output += k + " ";
+        }
+        require_equal("iteration over just keys",key_output,"apple banana pomegranate tungsten_cube ");
         
-        // TOOD(namespaces): test iteration through a namespace
+        line key_output = "";
+        line val_output = "";
+        // the use of a local var for k here is intentional; it sets up a scope shadowing issue where if
+        // the scope is not properly handled, the line var k from above will be incorrectly used when getting the value
+        for (local k, line v of workspace.strings) {
+            key_output += k + " ";
+            val_output += v + " ";
+        }
+        require_equal("iteration of keys and members (checking keys)", key_output, "apple banana pomegranate tungsten_cube ");
+        require_equal("iteration of keys and members (checking values)", val_output, "APPLE!!! banana... no no no heavy ");
+
+        line sum = 0;
+        for (line k, line v of workspace.namespaces) {
+            sum += v.value;
+        }
+        require_equal("the funny suum works",sum,908);
 
         // quick extra tests to make sure the deep auto insertion case properly initializes default values
         // this probably shouldn't be here but whatever it cant hurt
